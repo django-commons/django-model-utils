@@ -7,6 +7,7 @@
 | Alexander Kavanaugh <alex@kavdev.io>
 | Alexey Evseev <myhappydo@gmail.com>
 | Andy Freeland <andy.freeland@redjack.com>
+| anlonely <github.com/anlonely>
 | Ant Somers <github.com/thiras>
 | Antti Kaihola <akaihol+github@ambitone.com>
 | Arseny Sysolyatin <phelansav@gmail.com>

@@ -177,6 +177,8 @@ Returns the value of the given field during the last save:
 Returns ``None`` when the model instance isn't saved yet.
 
 If a field is `deferred`_, calling ``previous()`` will load the previous value from the database.
+For a regular tracked field, ``del a.title`` defers the field again. The next
+access reloads the database value and the tracker uses it as the previous value.
 
 .. _deferred: https://docs.djangoproject.com/en/2.0/ref/models/querysets/#defer
 
