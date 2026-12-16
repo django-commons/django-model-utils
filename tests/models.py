@@ -154,6 +154,15 @@ class StatusManagerAdded(StatusModel):
     )
 
 
+class StatusNamedChoices(StatusModel):
+    class State(models.TextChoices):
+        DRAFT = 'draft'
+        PUBLISHED = 'published'
+
+    STATES = State.choices
+    status = StatusField(choices_name='STATES')
+
+
 class StatusCustomManager(Manager):
     pass
 

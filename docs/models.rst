@@ -79,6 +79,11 @@ returns objects with that status only:
     # this query will only return published articles:
     Article.published.all()
 
+If you override the ``status`` field with
+``StatusField(choices_name='STATES')``, the managers are created from
+``STATES`` instead of ``STATUS``. For example, ``STATES`` can be the
+``.choices`` list of a Django ``TextChoices`` enumeration.
+
 
 SoftDeletableModel
 ------------------
