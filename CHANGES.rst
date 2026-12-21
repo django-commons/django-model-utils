@@ -13,8 +13,8 @@ To be released
 - Fix `InheritanceQuerySet.iterator()` to stop fetching the entire table (GH-#655)
 - Stop `FieldTracker` scanning every concrete field on each assignment made by
   `Model.__init__`; the result was discarded until the tracker was initialised (GH-#655)
-- Fix `InheritanceQuerySet.instance_of()` so that calling `count()` on the
-  resulting queryset works instead of raising a missing column error (GH-#528)
+- Fixed ``instance_of()`` querysets raising a missing column error on ``count()``,
+  ``exists()``, ``update()`` and subqueries (GH-528).
 
 5.0.0 (2024-09-01)
 ------------------
