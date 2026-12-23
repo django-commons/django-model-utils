@@ -468,3 +468,10 @@ class TimeStampWithStatusModel(TimeStampedModel, StatusModel):
     )
 
     test_field = models.PositiveSmallIntegerField(default=0)
+
+
+class TrackedInstanceField(models.Model):
+    name = models.CharField(max_length=100)
+    instance = models.CharField(max_length=100)
+
+    tracker = FieldTracker()

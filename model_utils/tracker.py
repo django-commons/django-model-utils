@@ -402,7 +402,7 @@ class FieldTracker:
         original = getattr(model, '__init__')
 
         @wraps(original)
-        def inner(instance: models.Model, *args: Any, **kwargs: Any) -> None:
+        def inner(instance: models.Model, /, *args: Any, **kwargs: Any) -> None:
             original(instance, *args, **kwargs)
             self.initialize_tracker(model, instance)
 
@@ -416,7 +416,7 @@ class FieldTracker:
         original = getattr(model, method)
 
         @wraps(original)
-        def inner(instance: models.Model, *args: object, **kwargs: Any) -> object:
+        def inner(instance: models.Model, /, *args: object, **kwargs: Any) -> object:
             update_fields: Iterable[str] | None = kwargs.get(fields_kwarg)
             if update_fields is None:
                 fields = self.fields
