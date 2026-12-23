@@ -34,6 +34,14 @@ class ChoicesTestsMixin(Generic[T]):
         import copy
         assert list(self.STATUS) == list(copy.deepcopy(self.STATUS))
 
+    def test_copy(self) -> None:
+        import copy
+        assert self.STATUS == copy.copy(self.STATUS)
+
+    def test_pickle(self) -> None:
+        import pickle
+        assert self.STATUS == pickle.loads(pickle.dumps(self.STATUS))
+
     def test_equality(self) -> None:
         assert self.STATUS == Choices('DRAFT', 'PUBLISHED')
 

@@ -161,7 +161,10 @@ class Choices(Generic[T]):
 
     def __getattr__(self, attname: str) -> T:
         try:
-            return self._identifier_map[attname]
+            # Look in ``__dict__`` so that an instance that has not been
+            # initialised yet (``copy.copy()``, unpickling) raises
+            # AttributeError instead of recursing back into ``__getattr__``.
+            return self.__dict__['_identifier_map'][attname]
         except KeyError:
             raise AttributeError(attname)
 

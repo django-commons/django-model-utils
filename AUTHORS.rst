@@ -1,3 +1,4 @@
+| Abhishek Acharya <github.com/abhishekacharya200>
 | Adam Bogdał <adam@bogdal.pl>
 | Adam Chainz <adam@adamj.eu>
 | Adam Dobrawy <github.com/ad-m>
