@@ -3,10 +3,10 @@ from __future__ import annotations
 import secrets
 import uuid
 from collections.abc import Sequence
-from typing import TYPE_CHECKING, Any, Union
+from typing import TYPE_CHECKING, Any, Union, cast
 
 from django.conf import settings
-from django.core.exceptions import ValidationError
+from django.core.exceptions import FieldDoesNotExist, ValidationError
 from django.db import models
 from django.utils.timezone import now
 
@@ -135,11 +135,22 @@ class MonitorField(DateTimeFieldBase):
         models.signals.post_init.connect(self._save_initial, sender=cls)
         super().contribute_to_class(cls, name, *args, **kwargs)
 
+    def _get_monitor_attname(self, instance: models.Model) -> str:
+        if self.when is not None and any(isinstance(v, models.Model) for v in self.when):
+            return self.monitor
+        try:
+            field = instance._meta.get_field(self.monitor)
+        except FieldDoesNotExist:
+            return self.monitor
+        if field.is_relation and getattr(field, 'attname', None):
+            return cast(str, field.attname)
+        return self.monitor
+
     def get_monitored_value(self, instance: models.Model) -> Any:
-        return getattr(instance, self.monitor)
+        return getattr(instance, self._get_monitor_attname(instance))
 
     def _save_initial(self, sender: type[models.Model], instance: models.Model, **kwargs: Any) -> None:
-        if self.monitor in instance.get_deferred_fields():
+        if self._get_monitor_attname(instance) in instance.get_deferred_fields():
             # Fix related to issue #241 to avoid recursive error on double monitor fields
             return
         setattr(instance, self.monitor_attname, self.get_monitored_value(instance))
