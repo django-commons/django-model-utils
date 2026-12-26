@@ -97,6 +97,7 @@
 | bboogaard <b.boogaard@auto-interactive.nl>
 | funkybob <curtis@tinbrain.net>
 | georgemillard <george.millard@ellenmacarthurfoundation.org>
+| iblamesrix <github.com/iblamesrix>
 | jarekwg <jarekwg@gmail.com>
 | romgar <romain.garrigues.cs@gmail.com>
 | silonov <mike@silonov.pro>
