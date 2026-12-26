@@ -3,6 +3,8 @@ Changelog
 
 To be released
 ------------------
+- Allow accessing a `FieldTracker` in a custom model constructor without
+  capturing the initial field values before construction has finished (GH-#640).
 - Add formal support for `Django 6.1`
 - Add formal support for `Django 6.0`
 - Add support for `Python 3.13` (GH-#628)

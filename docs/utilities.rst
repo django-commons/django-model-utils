@@ -331,7 +331,9 @@ This is how ``FieldTracker`` tracks field changes on ``instance.save`` call.
 1. In ``class_prepared`` handler ``FieldTracker`` patches ``save_base``,
    ``refresh_from_db`` and ``__init__`` methods to reset initial state for tracked fields.
 2. In the patched ``__init__`` method ``FieldTracker`` saves initial values for tracked
-   fields.
+   fields after the model constructor returns. The tracker object may be accessed
+   from a custom ``__init__``, but its saved values are only established once
+   initialization has finished.
 3. ``MyModel.save`` changes ``update_fields`` in order to store auto updated
    ``modified`` timestamp. Complete list of saved fields is now known.
 4. ``Model.save`` does nothing interesting except calling ``save_base``.

@@ -225,6 +225,7 @@ class FieldInstanceTracker:
         self.instance = cast('_AugmentedModel', instance)
         self.fields = fields
         self.field_map = field_map
+        self.saved_data: dict[str, Any] = {}
         self.context = FieldsContext(self, *self.fields)
 
     def __enter__(self) -> FieldsContext:
@@ -393,8 +394,14 @@ class FieldTracker:
     ) -> None:
         if not isinstance(instance, self.model_class):
             return  # Only init instances of given model (including children)
-        tracker = self.tracker_class(instance, self.fields, self.field_map)
+        pending = instance.__dict__.get('_field_tracker_initializing', {})
+        tracker = pending.get(self)
+        if tracker is None:
+            tracker = self.tracker_class(instance, self.fields, self.field_map)
+            pending[self] = tracker
         setattr(instance, self.attname, tracker)
+        # A custom model __init__ can access the tracker early, but the initial
+        # values must still be captured only after the constructor has returned.
         tracker.set_saved_fields()
         cast('_AugmentedModel', instance)._instance_initialized = True
 
@@ -403,8 +410,15 @@ class FieldTracker:
 
         @wraps(original)
         def inner(instance: models.Model, *args: Any, **kwargs: Any) -> None:
-            original(instance, *args, **kwargs)
-            self.initialize_tracker(model, instance)
+            pending = instance.__dict__.setdefault('_field_tracker_initializing', {})
+            pending[self] = None
+            try:
+                original(instance, *args, **kwargs)
+                self.initialize_tracker(model, instance)
+            finally:
+                del pending[self]
+                if not pending:
+                    del instance.__dict__['_field_tracker_initializing']
 
         setattr(model, '__init__', inner)
 
@@ -442,8 +456,17 @@ class FieldTracker:
     def __get__(self, instance: models.Model | None, owner: type[models.Model]) -> FieldTracker | FieldInstanceTracker:
         if instance is None:
             return self
-        else:
-            return getattr(instance, self.attname)
+        pending = instance.__dict__.get('_field_tracker_initializing')
+        if pending is not None and self in pending:
+            # Allocate lazily so ordinary construction still creates the
+            # tracker only after the model is initialized. Reuse it at the end.
+            tracker = pending[self]
+            if tracker is None:
+                tracker = self.tracker_class(instance, self.fields, self.field_map)
+                pending[self] = tracker
+                setattr(instance, self.attname, tracker)
+            return tracker
+        return getattr(instance, self.attname)
 
 
 class ModelInstanceTracker(FieldInstanceTracker):
