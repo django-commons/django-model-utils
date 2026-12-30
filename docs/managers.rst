@@ -41,6 +41,10 @@ If you attach an ``InheritanceManager`` to ``Place``, you can just call the
     for place in nearby_places:
         # "place" will automatically be an instance of Place, Restaurant, or Bar
 
+Subclass instances retain values selected with ``annotate()`` and
+``extra(select=...)``. Use ``annotate()`` for new queries because Django 6.2
+deprecates ``extra(select=...)``.
+
 The database query performed will have an extra join for each subclass; if you
 want to reduce the number of joins and you only need particular subclasses to
 be returned as their actual type, you can pass subclass names to

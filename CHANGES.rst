@@ -13,6 +13,8 @@ To be released
 - Fix `InheritanceQuerySet.iterator()` to stop fetching the entire table (GH-#655)
 - Stop `FieldTracker` scanning every concrete field on each assignment made by
   `Model.__init__`; the result was discarded until the tracker was initialised (GH-#655)
+- Preserve ``extra(select=...)`` values on instances returned by
+  ``select_subclasses()`` on Django 6.2.
 
 5.0.0 (2024-09-01)
 ------------------

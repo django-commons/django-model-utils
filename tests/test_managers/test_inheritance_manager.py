@@ -469,6 +469,20 @@ class InheritanceManagerUsingModelsTests(TestCase):
         )
         self.assertTrue(all(result.foo == (result.id + 1) for result in results))
 
+    def test_extra_select_with_annotation_and_alias(self) -> None:
+        results = (
+            InheritanceManagerTestParent.objects.select_subclasses()
+            .extra(select={'answer': '42'})
+            .alias(increment=models.Value(1))
+            .annotate(next_id=models.F('pk') + models.F('increment'))
+        )
+        with self.assertNumQueries(1):
+            result = results.get(pk=self.grandchild1.pk)
+        self.assertEqual(result, self.grandchild1)
+        self.assertEqual(result.answer, 42)
+        self.assertEqual(result.next_id, self.grandchild1.pk + 1)
+        self.assertFalse(hasattr(result, 'increment'))
+
     def test_limit_to_specific_subclass(self) -> None:
         child3 = InheritanceManagerTestChild3.objects.create()
         results = InheritanceManagerTestParent.objects.instance_of(InheritanceManagerTestChild3)

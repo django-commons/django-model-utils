@@ -20,6 +20,7 @@
 | Daniel Andrlik <daniel@andrlik.org>
 | Daniel Stanton <stringsonfire@me.com>
 | Den Lesnov <den-lesnov@yandex-team.ru>
+| develoters <github.com/develoters>
 | Diego Navarro <dnmellen@gmail.com>
 | Dmytro Kyrychuck <dmytro.kyrychuck@gmail.com>
 | Donald Stufft <donald.stufft@gmail.com>

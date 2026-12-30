@@ -4,6 +4,7 @@ import warnings
 from collections.abc import Iterable
 from typing import TYPE_CHECKING, Any, Generic, Sequence, TypeVar, cast, overload
 
+import django
 from django.core.exceptions import ObjectDoesNotExist
 from django.db import connection, models
 from django.db.models.constants import LOOKUP_SEP
@@ -24,7 +25,12 @@ def _iter_inheritance_queryset(
 ) -> Iterator[ModelT]:
     if hasattr(queryset, 'subclasses'):
         assert hasattr(queryset, '_get_sub_obj_recurse')
-        extras = tuple(queryset.query.extra.keys())
+        # Django 6.2 stores extra(select=...) alongside selected annotations.
+        if django.VERSION >= (6, 2):
+            selected = tuple(queryset.query.annotation_select)
+        else:
+            selected = (*getattr(queryset, '_annotated', ()), *queryset.query.extra_select)
+
         # sort the subclass names longest first,
         # so with 'a' and 'a__b' it goes as deep as possible
         subclasses = sorted(queryset.subclasses, key=len, reverse=True)
@@ -37,12 +43,8 @@ def _iter_inheritance_queryset(
             if not sub_obj:
                 sub_obj = obj
 
-            if hasattr(queryset, '_annotated'):
-                for k in queryset._annotated:
-                    setattr(sub_obj, k, getattr(obj, k))
-
-            for k in extras:
-                setattr(sub_obj, k, getattr(obj, k))
+            for name in selected:
+                setattr(sub_obj, name, getattr(obj, name))
 
             yield sub_obj
     else:
