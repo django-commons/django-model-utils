@@ -178,11 +178,11 @@ class Choices(Generic[T]):
 
     def __add__(self, other: Choices[Any] | Iterable[_ChoiceStr | _Choice[Any]]) -> Choices[Any]:
         other_args: list[Any]
-        if isinstance(other, self.__class__):
+        if isinstance(other, Choices):
             other_args = other._triples
         else:
             other_args = list(other)
-        return Choices(*(self._triples + other_args))
+        return self.__class__(*(self._triples + other_args))
 
     @overload
     def __radd__(self: Choices[str], other: Iterable[_ChoiceStr]) -> Choices[str]:
@@ -197,7 +197,7 @@ class Choices(Generic[T]):
         other_args = list(other)
         # The exact type of 'other' depends on our type argument 'T', which
         # is expressed in the overloading, but lost within this method body.
-        return Choices(*(other_args + self._triples))  # type: ignore[arg-type]
+        return self.__class__(*(other_args + self._triples))  # type: ignore[arg-type]
 
     def __eq__(self, other: object) -> bool:
         if isinstance(other, self.__class__):

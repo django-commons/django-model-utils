@@ -46,6 +46,18 @@ class ChoicesTestsMixin(Generic[T]):
         assert Choices('DRAFT') + ('PUBLISHED',) == self.STATUS
         assert ('DRAFT',) + Choices('PUBLISHED') == self.STATUS
 
+    def test_add_preserves_subclass_and_identifiers(self) -> None:
+        class MyChoices(Choices):  # type: ignore[type-arg]
+            pass
+
+        combined = MyChoices(('a', 'alpha', 'Alpha')) + Choices(
+            ('b', 'beta', 'Beta')
+        )
+        assert isinstance(combined, MyChoices)
+        assert combined.alpha == 'a'  # type: ignore[attr-defined]
+        assert combined.beta == 'b'  # type: ignore[attr-defined]
+        assert list(combined) == [('a', 'Alpha'), ('b', 'Beta')]
+
     def test_option_groups(self) -> None:
         # Note: The implementation accepts any kind of sequence, but the type system can only
         #       track per-index types for tuples.
