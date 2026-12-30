@@ -196,6 +196,9 @@ class InheritanceQuerySetMixin(Generic[ModelT]):
     def get_subclass(self, *args: object, **kwargs: object) -> ModelT:
         return self.select_subclasses().get(*args, **kwargs)
 
+    async def aget_subclass(self, *args: object, **kwargs: object) -> ModelT:
+        return await self.select_subclasses().aget(*args, **kwargs)
+
 
 # Defining the 'model' attribute using a generic type triggers a bug in mypy:
 class InheritanceQuerySet(InheritanceQuerySetMixin[ModelT], QuerySet[ModelT]):
@@ -315,6 +318,9 @@ class InheritanceManagerMixin(Generic[ModelT]):
 
     def get_subclass(self, *args: object, **kwargs: object) -> ModelT:
         return self.get_queryset().get_subclass(*args, **kwargs)
+
+    async def aget_subclass(self, *args: object, **kwargs: object) -> ModelT:
+        return await self.get_queryset().aget_subclass(*args, **kwargs)
 
     def instance_of(self, *models: type[ModelT]) -> InheritanceQuerySet[ModelT]:
         return self.get_queryset().instance_of(*models)

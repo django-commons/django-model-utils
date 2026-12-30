@@ -80,7 +80,17 @@ It is even possible to mix and match the two:
     place = Place.objects.get_subclass(id=some_id)
     # "place" will automatically be an instance of Place, Restaurant, or Bar
 
-If you don't explicitly call ``select_subclasses()`` or ``get_subclass()``,
+In async code, await ``aget_subclass()`` on the manager or a filtered queryset
+to fetch a single object. Calling ``select_subclasses()`` only builds a queryset,
+so you can use it directly with ``async for``.
+
+.. code-block:: python
+
+    place = await Place.objects.aget_subclass(id=some_id)
+    async for nearby_place in Place.objects.filter(location='here').select_subclasses():
+        print(nearby_place.pk)
+
+If you don't call ``select_subclasses()``, ``get_subclass()`` or ``aget_subclass()``,
 an ``InheritanceManager`` behaves identically to a normal ``Manager``; so
 it's safe to use as your default manager for the model.
 

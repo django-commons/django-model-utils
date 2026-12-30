@@ -119,6 +119,22 @@ class InheritanceManagerTests(TestCase):
             self.get_manager().all().get_subclass(pk=self.child1.pk),
             self.child1)
 
+    async def test_aget_subclass(self) -> None:
+        obj = await self.get_manager().aget_subclass(pk=self.grandchild1.pk)
+        self.assertEqual(obj, self.grandchild1)
+        with self.assertRaises(InheritanceManagerTestParent.MultipleObjectsReturned):
+            await self.get_manager().aget_subclass()
+
+    async def test_aget_subclass_on_filtered_queryset(self) -> None:
+        qs = self.get_manager().filter(pk=self.child1.pk)
+        self.assertEqual(await qs.aget_subclass(), self.child1)
+        with self.assertRaises(InheritanceManagerTestParent.DoesNotExist):
+            await qs.aget_subclass(pk=self.child2.pk)
+
+    async def test_select_subclasses_async_iteration(self) -> None:
+        qs = self.get_manager().filter(pk=self.grandchild1.pk).select_subclasses()
+        self.assertEqual([obj async for obj in qs], [self.grandchild1])
+
     def test_prior_select_related(self) -> None:
         with self.assertNumQueries(1):
             obj = self.get_manager().select_related(
