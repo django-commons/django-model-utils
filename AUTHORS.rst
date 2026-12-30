@@ -72,6 +72,7 @@
 | Romain G <romain@iwoca.co.uk>
 | Romain Garrigues <romain.garrigues@makina-corpus.com>
 | Roman <roman@lonje.com>
+| Rohan Phalake <github.com/RohanPhalake>
 | Ryan Kaskel <dev@ryankaskel.com>
 | Ryan P Kilby <rpkilby@ncsu.edu>
 | Ryan Senkbeil <rsenk330@gmail.com>

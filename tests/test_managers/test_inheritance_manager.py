@@ -526,6 +526,34 @@ class InheritanceManagerUsingModelsTests(TestCase):
 
         self.assertEqual({child3}, set(results))
 
+    def test_instance_of_count(self) -> None:
+        count = InheritanceManagerTestParent.objects.instance_of(
+            InheritanceManagerTestChild1).count()
+
+        self.assertEqual(count, 3)
+
+    def test_instance_of_grandchild_count(self) -> None:
+        count = InheritanceManagerTestParent.objects.instance_of(
+            InheritanceManagerTestGrandChild1).count()
+
+        self.assertEqual(count, 1)
+
+    def test_instance_of_multiple_classes_count(self) -> None:
+        InheritanceManagerTestChild3.objects.create()
+
+        count = InheritanceManagerTestParent.objects.instance_of(
+            InheritanceManagerTestChild3,
+            InheritanceManagerTestChild1).count()
+
+        self.assertEqual(count, 4)
+
+    def test_instance_of_parent_class(self) -> None:
+        results = InheritanceManagerTestParent.objects.instance_of(
+            InheritanceManagerTestParent)
+
+        self.assertEqual(results.count(), 5)
+        self.assertEqual(len(list(results)), 5)
+
 
 class InheritanceManagerRelatedTests(InheritanceManagerTests):
     def setUp(self) -> None:

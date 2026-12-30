@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Any, Generic, Sequence, TypeVar, cast, overloa
 
 from django.core.exceptions import ObjectDoesNotExist
 from django.db import connection, models
+from django.db.models import Q
 from django.db.models.constants import LOOKUP_SEP
 from django.db.models.fields.related import OneToOneField, OneToOneRel
 from django.db.models.query import ModelIterable, QuerySet
@@ -210,21 +211,25 @@ class InheritanceQuerySet(InheritanceQuerySetMixin[ModelT], QuerySet[ModelT]):
 
         # Is it safe to just apply .select_subclasses(*models)?
 
-        # Due to https://code.djangoproject.com/ticket/16572, we
-        # can't really do this for anything other than children (ie,
-        # no grandchildren+).
-        where_queries = []
+        # Filter on the parent link relation instead of adding a raw
+        # extra() condition on the child table. The raw condition relied
+        # on the join added by select_related(), which count() drops
+        # from its query, so instance_of(...).count() failed with a
+        # missing column error. A filter condition makes Django add
+        # the join to every query built from this queryset.
+        condition = Q()
         for model in models:
-            where_queries.append('(' + ' AND '.join([
-                '"{}"."{}" IS NOT NULL'.format(
-                    model._meta.db_table,
-                    field.column,
-                ) for field in model._meta.parents.values()
-            ]) + ')')
+            path = self._get_ancestors_path(model)
+            if path:
+                condition |= Q(**{path + '__isnull': False})
+            else:
+                # The model itself matches every row.
+                condition = Q()
+                break
 
         return cast(
             'InheritanceQuerySet[ModelT]',
-            self.select_subclasses(*models).extra(where=[' OR '.join(where_queries)])
+            self.select_subclasses(*models).filter(condition)
         )
 
 
