@@ -8,6 +8,7 @@ from django.db.models.functions import Now
 from django.utils.translation import gettext_lazy as _
 
 from model_utils.fields import (
+    DEFAULT_CHOICES_NAME,
     AutoCreatedField,
     AutoLastModifiedField,
     MonitorField,
@@ -98,7 +99,9 @@ def add_status_query_managers(sender: type[models.Model], **kwargs: Any) -> None
     default_manager = sender._meta.default_manager
     assert default_manager is not None
 
-    for value, display in getattr(sender, 'STATUS', ()):
+    status_field = sender._meta.get_field('status')
+    choices_name = getattr(status_field, 'choices_name', DEFAULT_CHOICES_NAME)
+    for value, display in getattr(sender, choices_name, ()):
         if _field_exists(sender, value):
             raise ImproperlyConfigured(
                 "StatusModel: Model '%s' has a field named '%s' which "
