@@ -105,6 +105,17 @@ select, you can use the ``subset`` method:
     )
     FAILED_OUTCOMES = OUTCOMES.subset('user_cancelled', 'admin_cancelled')
 
+Option groups are preserved. Selecting identifiers that live inside a
+group keeps that group, with only the matching options:
+
+.. code-block:: python
+
+    STATUS = Choices(
+        ('State', [(0, 'draft', 'Draft'), (1, 'archived', 'Archived')]),
+    )
+    ARCHIVED = STATUS.subset('archived')
+    # [('State', [(1, 'Archived')])]
+
 The ``choices`` attribute on the model field can then be set to
 ``FAILED_OUTCOMES``, thus allowing the subset to be defined in close
 proximity to the definition of all the choices, and reused elsewhere as

@@ -329,3 +329,47 @@ class SubsetChoicesTest(TestCase):
         subset = self.choices.subset('a')
 
         self.assertEqual(subset, Choices((0, 'a', 'A')))
+
+    def test_subset_keeps_grouped_choices(self) -> None:
+        choices = Choices[int](
+            ('State', [(0, 'draft', 'Draft'), (1, 'archived', 'Archived')]),
+        )
+        subset = choices.subset('archived')
+
+        self.assertEqual(
+            list(subset),
+            [('State', [(1, 'Archived')])],
+        )
+        self.assertEqual(subset.archived, 1)
+        self.assertEqual(subset, Choices(
+            ('State', [(1, 'archived', 'Archived')]),
+        ))
+
+    def test_subset_keeps_nested_option_groups(self) -> None:
+        choices = Choices[int](
+            ('Outer', [
+                ('Inner', [(0, 'draft', 'Draft'), (1, 'archived', 'Archived')]),
+            ]),
+        )
+        subset = choices.subset('archived')
+
+        self.assertEqual(
+            list(subset),
+            [('Outer', [('Inner', [(1, 'Archived')])])],
+        )
+
+    def test_subset_drops_empty_groups(self) -> None:
+        choices = Choices[int](
+            ('Keep', [(0, 'draft', 'Draft')]),
+            ('Drop', [(1, 'archived', 'Archived')]),
+            (2, 'other', 'Other'),
+        )
+        subset = choices.subset('draft', 'other')
+
+        self.assertEqual(
+            list(subset),
+            [
+                ('Keep', [(0, 'Draft')]),
+                (2, 'Other'),
+            ],
+        )

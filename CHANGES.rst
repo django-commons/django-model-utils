@@ -3,6 +3,7 @@ Changelog
 
 To be released
 ------------------
+- Fix `Choices.subset()` dropping selected choices inside option groups (GH-#671)
 - Add formal support for `Django 6.1`
 - Add formal support for `Django 6.0`
 - Add support for `Python 3.13` (GH-#628)
