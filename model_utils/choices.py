@@ -226,8 +226,22 @@ class Choices(Generic[T]):
                 identifiers.symmetric_difference(new_identifiers),
             )
 
-        args: list[Any] = [
-            choice for choice in self._triples
-            if choice[1] in new_identifiers
-        ]
-        return self.__class__(*args)
+        wanted = set(new_identifiers)
+
+        def keep(triples: _TripleCollector[T]) -> list[Any]:
+            kept: list[Any] = []
+            for choice in triples:
+                # Option groups are stored as (group_name, nested_list).
+                if (
+                    isinstance(choice, (list, tuple))
+                    and len(choice) == 2
+                    and isinstance(choice[1], list)
+                ):
+                    nested = keep(choice[1])
+                    if nested:
+                        kept.append((choice[0], nested))
+                elif choice[1] in wanted:
+                    kept.append(choice)
+            return kept
+
+        return self.__class__(*keep(self._triples))
