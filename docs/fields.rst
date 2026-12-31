@@ -66,6 +66,9 @@ field changes:
 (A ``MonitorField`` can monitor any type of field for changes, not only a
 ``StatusField``.)
 
+Saving a proxy or a multi-table child model also updates the timestamp only
+when the monitored field changes.
+
 If a list is passed to the ``when`` parameter, the field will only
 update when it matches one of the specified values:
 

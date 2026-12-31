@@ -133,7 +133,13 @@ class MonitorField(DateTimeFieldBase):
     def contribute_to_class(self, cls: type[models.Model], name: str, *args: Any, **kwargs: Any) -> None:
         self.monitor_attname = '_monitor_%s' % name
         models.signals.post_init.connect(self._save_initial, sender=cls)
+        models.signals.class_prepared.connect(self._connect_subclass)
         super().contribute_to_class(cls, name, *args, **kwargs)
+
+    def _connect_subclass(self, sender: type[models.Model], **kwargs: Any) -> None:
+        # Children of an abstract model get their own copy of the field.
+        if not self.model._meta.abstract and issubclass(sender, self.model):
+            models.signals.post_init.connect(self._save_initial, sender=sender)
 
     def get_monitored_value(self, instance: models.Model) -> Any:
         return getattr(instance, self.monitor)

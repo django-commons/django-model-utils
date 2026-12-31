@@ -6,7 +6,16 @@ import time_machine
 from django.test import TestCase
 
 from model_utils.fields import MonitorField
-from tests.models import DoubleMonitored, Monitored, MonitorWhen, MonitorWhenEmpty
+from tests.models import (
+    DoubleMonitored,
+    Monitored,
+    MonitoredChild,
+    MonitoredChildProxy,
+    MonitoredProxy,
+    MonitoredProxyProxy,
+    MonitorWhen,
+    MonitorWhenEmpty,
+)
 
 
 class MonitorFieldTests(TestCase):
@@ -18,6 +27,19 @@ class MonitorFieldTests(TestCase):
     def test_save_no_change(self) -> None:
         self.instance.save()
         self.assertEqual(self.instance.name_changed, self.created)
+
+    def test_save_subclass(self) -> None:
+        pk = MonitoredChild.objects.create(name='Charlie').pk
+        for model in (MonitoredProxy, MonitoredProxyProxy, MonitoredChild, MonitoredChildProxy):
+            with self.subTest(model=model.__name__):
+                Monitored.objects.filter(pk=pk).update(name='Charlie', name_changed_nullable=None)
+                instance = model.objects.get(pk=pk)
+                instance.save()
+                self.assertIsNone(instance.name_changed_nullable)
+
+                instance.name = 'Maria'
+                instance.save()
+                self.assertIsNotNone(instance.name_changed_nullable)
 
     def test_save_changed(self) -> None:
         with time_machine.travel(datetime(2016, 1, 1, 12, 0, 0, tzinfo=timezone.utc)):

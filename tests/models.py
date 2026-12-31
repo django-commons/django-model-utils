@@ -113,6 +113,25 @@ class Monitored(models.Model):
     name_changed_nullable = MonitorField(monitor="name", null=True)  # type: ignore[misc]
 
 
+class MonitoredProxy(Monitored):
+    class Meta:
+        proxy = True
+
+
+class MonitoredProxyProxy(MonitoredProxy):
+    class Meta:
+        proxy = True
+
+
+class MonitoredChild(Monitored):
+    extra = models.CharField(max_length=5, default="")
+
+
+class MonitoredChildProxy(MonitoredChild):
+    class Meta:
+        proxy = True
+
+
 class MonitorWhen(models.Model):
     name = models.CharField(max_length=25)
     name_changed = MonitorField(monitor="name", when=["Jose", "Maria"])
