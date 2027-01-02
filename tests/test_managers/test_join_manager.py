@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from django.test import TestCase
 
-from tests.models import BoxJoinModel, JoinItemForeignKey
+from tests.models import BoxJoinModel, JoinItemCustomColumn, JoinItemForeignKey
 
 
 class JoinManagerTest(TestCase):
@@ -37,3 +37,20 @@ class JoinManagerTest(TestCase):
         items = JoinItemForeignKey.objects.all().join(box_qs)
         self.assertEqual(items.count(), 1)
         self.assertEqual(items[0].weight, 10)
+
+    def test_join_with_custom_column(self) -> None:
+        box = BoxJoinModel.objects.get(name='name_1')
+        JoinItemCustomColumn.objects.create(box=box)
+        boxes = BoxJoinModel.objects.all().join(JoinItemCustomColumn.objects.all())
+        self.assertEqual(boxes.get(), box)
+
+    def test_reverse_join_with_custom_column(self) -> None:
+        box = BoxJoinModel.objects.get(name='name_1')
+        item = JoinItemCustomColumn.objects.create(box=box)
+        JoinItemCustomColumn.objects.create(box=BoxJoinModel.objects.get(name='name_2'))
+        items = JoinItemCustomColumn.objects.all().join(BoxJoinModel.objects.filter(pk=box.pk))
+        self.assertEqual(items.get(), item)
+
+    def test_join_with_unrelated_queryset(self) -> None:
+        with self.assertRaisesMessage(ValueError, 'QuerySet is not related to current model'):
+            JoinItemCustomColumn.objects.all().join(JoinItemForeignKey.objects.all())

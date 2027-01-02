@@ -445,20 +445,19 @@ class JoinQueryset(models.QuerySet[Any]):
                 fk for fk in qs.model._meta.fields
                 if getattr(fk, 'related_model', None) == self.model
             ]
-            fk = fks[0] if fks else None
-            model_set = f'{self.model.__name__.lower()}_set'
-            key = fk or getattr(qs.model, model_set, None)
-
-            if not key:
-                raise ValueError('QuerySet is not related to current model')
-
-            try:
+            if fks:
+                key = fks[0]
                 fk_column = key.column
-            except AttributeError:
+                qs = qs.only(key.name)
+            else:
+                model_set = f'{self.model.__name__.lower()}_set'
+                reverse = getattr(qs.model, model_set, None)
+                if not reverse:
+                    raise ValueError('QuerySet is not related to current model')
                 fk_column = 'id'
-                to_field = key.field.column
+                to_field = reverse.field.name
+                qs = qs.only(fk_column)
 
-            qs = qs.only(fk_column)
             # if we give a qs we need to keep the model qs to not lose anything
             new_qs = self
         else:
@@ -472,8 +471,13 @@ class JoinQueryset(models.QuerySet[Any]):
             DROP TABLE IF EXISTS {table_name};
             DROP INDEX IF EXISTS {table_name}_id;
             CREATE TEMPORARY TABLE {table_name} AS {query};
-            CREATE INDEX {table_name}_{fk_column} ON {table_name} ({fk_column});
-        '''.format(table_name=TABLE_NAME, fk_column=fk_column, query=str(query))
+            CREATE INDEX {index_name} ON {table_name} ({fk_column});
+        '''.format(
+            table_name=TABLE_NAME,
+            index_name=connection.ops.quote_name(f'{TABLE_NAME}_{fk_column}'),
+            fk_column=connection.ops.quote_name(fk_column),
+            query=str(query),
+        )
 
         with connection.cursor() as cursor:
             cursor.execute(sql, params)
