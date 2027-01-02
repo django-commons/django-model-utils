@@ -577,6 +577,11 @@ class FieldTrackerForeignKeyTests(FieldTrackerForeignKeyMixin, TestCase):
     fk_class = Tracked
     tracked_class = TrackedFK
 
+    def test_delete_foreign_key_id(self) -> None:
+        with self.assertRaises(AttributeError):
+            del self.instance.fk_id
+        self.assertEqual(self.instance.fk_id, self.old_fk.pk)
+
 
 class FieldTrackerProtectedForeignKeyTests(FieldTrackerMixin, TestCase):
     """test case for issue #533 FieldTracker infinite recursion on a deleting object"""

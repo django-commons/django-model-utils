@@ -27,6 +27,21 @@ class CustomDescriptorTests(TestCase):
         self.assertEqual(instance.custom_field, '2')
         self.assertEqual(instance.__dict__['custom_field'], 2)
 
+    def test_delete_tracked_regular_field(self) -> None:
+        instance = self.instance
+        ModelWithCustomDescriptor.objects.filter(pk=instance.pk).update(tracked_regular_field=2)
+        instance.tracked_regular_field = 3
+
+        with self.assertNumQueries(0):
+            del instance.tracked_regular_field
+            self.assertIn('tracked_regular_field', instance.get_deferred_fields())
+            with self.assertRaises(AttributeError):
+                del instance.tracked_regular_field
+
+        self.assertEqual(instance.tracked_regular_field, 2)
+        self.assertEqual(instance.tracker.previous('tracked_regular_field'), 2)
+        self.assertFalse(instance.tracker.has_changed('tracked_regular_field'))
+
     def test_deferred(self) -> None:
         instance = ModelWithCustomDescriptor.objects.only('id').get(
             pk=self.instance.pk)

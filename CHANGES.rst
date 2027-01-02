@@ -13,6 +13,7 @@ To be released
 - Fix `InheritanceQuerySet.iterator()` to stop fetching the entire table (GH-#655)
 - Stop `FieldTracker` scanning every concrete field on each assignment made by
   `Model.__init__`; the result was discarded until the tracker was initialised (GH-#655)
+- Allow deleting a tracked field value to reload it from the database on next access (GH-#526)
 
 5.0.0 (2024-09-01)
 ------------------

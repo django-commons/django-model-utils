@@ -133,8 +133,20 @@ class DescriptorWrapper(Generic[T]):
     def cls_for_descriptor(descriptor: Descriptor[T]) -> type[DescriptorWrapper[T]]:
         if hasattr(descriptor, '__delete__'):
             return FullDescriptorWrapper
-        else:
+        if hasattr(descriptor, '__set__'):
             return DescriptorWrapper
+        return NonDataDescriptorWrapper
+
+
+class NonDataDescriptorWrapper(DescriptorWrapper[T]):
+    def __delete__(self, instance: models.Model) -> None:
+        # A non-data descriptor lets Python delete the instance attribute directly.
+        try:
+            del instance.__dict__[self.field_name]
+        except KeyError:
+            raise AttributeError(
+                f"'{type(instance).__name__}' object has no attribute '{self.field_name}'"
+            ) from None
 
 
 class FullDescriptorWrapper(DescriptorWrapper[T]):
