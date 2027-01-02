@@ -13,6 +13,8 @@ To be released
 - Fix `InheritanceQuerySet.iterator()` to stop fetching the entire table (GH-#655)
 - Stop `FieldTracker` scanning every concrete field on each assignment made by
   `Model.__init__`; the result was discarded until the tracker was initialised (GH-#655)
+- Fix `JoinQueryset.join()` in both directions when a foreign key uses a
+  custom `db_column`, including names with spaces (GH-#449).
 
 5.0.0 (2024-09-01)
 ------------------

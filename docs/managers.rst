@@ -113,6 +113,10 @@ alternative to using django's ``__in`` as described in the following
     big_qs = Restaurant.objects.filter(menu='vegetarian')
     qs = Country.objects.filter(country_code='SE').join(big_qs)
 
+The foreign key can use a custom ``db_column``. For example, if
+``Restaurant.country`` is stored in a column named ``Country ID``, the
+``join()`` call above stays the same.
+
 .. _StackExchange answer: https://dba.stackexchange.com/questions/91247/optimizing-a-postgres-query-with-a-large-in
 
 You can create a manager that produces ``JoinQueryset`` instances using ``JoinQueryset.as_manager()``.

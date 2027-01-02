@@ -452,6 +452,11 @@ class JoinItemForeignKey(models.Model):
     objects = JoinQueryset.as_manager()
 
 
+class JoinItemCustomColumn(models.Model):
+    box = models.ForeignKey(BoxJoinModel, db_column='Box ID', on_delete=models.CASCADE)
+    objects = JoinQueryset.as_manager()
+
+
 class CustomUUIDModel(UUIDModel):
     pass
 
