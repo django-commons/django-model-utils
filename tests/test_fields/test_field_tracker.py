@@ -15,6 +15,7 @@ from model_utils.tracker import DescriptorWrapper, FieldInstanceTracker
 from tests.models import (
     InheritedModelTracked,
     InheritedTracked,
+    InheritedTrackedCustomInit,
     InheritedTrackedFK,
     ModelTracked,
     ModelTrackedFK,
@@ -22,6 +23,7 @@ from tests.models import (
     ModelTrackedNotDefault,
     Tracked,
     TrackedAbstract,
+    TrackedCustomInit,
     TrackedFileField,
     TrackedFK,
     TrackedMultiple,
@@ -72,6 +74,45 @@ class FieldTrackerMixin(MixinBase):
         for field, value in kwargs.items():
             setattr(self.instance, field, value)
         self.instance.save()
+
+
+class FieldTrackerCustomInitTests(TestCase):
+    def test_tracker_is_accessible_during_custom_init(self) -> None:
+        instance = TrackedCustomInit(name='before')
+        self.assertIsInstance(instance.tracker_before_init, FieldInstanceTracker)
+        self.assertIs(instance.tracker_before_init, instance.tracker)
+        self.assertIs(instance.tracker_after_init, instance.tracker)
+        self.assertIs(instance.other_tracker_after_init, instance.other_tracker)
+        self.assertIsNot(instance.tracker, instance.other_tracker)
+        self.assertEqual(instance.tracker.changed(), {'name': None})
+        self.assertNotIn('_field_tracker_initializing', instance.__dict__)
+
+    def test_subclass_tracker_survives_parent_init(self) -> None:
+        instance = InheritedTrackedCustomInit(name='before', extra='child')
+        self.assertIs(instance.tracker_before_init, instance.tracker)
+        self.assertIs(instance.tracker_after_init, instance.tracker)
+        self.assertEqual(instance.tracker.changed(), {'name': None, 'extra': None})
+        self.assertNotIn('_field_tracker_initializing', instance.__dict__)
+
+    def test_init_failure_discards_pending_trackers(self) -> None:
+        instance = TrackedCustomInit.__new__(TrackedCustomInit)
+        with self.assertRaises(TypeError):
+            TrackedCustomInit.__init__(instance, unrecognized=True)
+        self.assertNotIn('_field_tracker_initializing', instance.__dict__)
+
+    def test_loaded_instance_uses_final_field_values(self) -> None:
+        original = TrackedCustomInit.objects.create(name='saved')
+        instance = TrackedCustomInit.objects.get(pk=original.pk)
+        self.assertIs(instance.tracker_before_init, instance.tracker)
+        self.assertIs(instance.tracker_after_init, instance.tracker)
+        self.assertEqual(instance.tracker.previous('name'), 'saved')
+        self.assertEqual(instance.tracker.changed(), {})
+        instance.name = 'changed'
+        self.assertEqual(instance.tracker.changed(), {'name': 'saved'})
+        self.assertEqual(instance.other_tracker.previous('name'), 'saved')
+        instance.save()
+        self.assertEqual(instance.tracker.changed(), {})
+        self.assertEqual(instance.tracker.previous('name'), 'changed')
 
 
 class FieldTrackerCommonMixin(FieldTrackerMixin):

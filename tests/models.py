@@ -224,6 +224,23 @@ class Tracked(models.Model):
         super().save(*args, **kwargs)
 
 
+class TrackedCustomInit(models.Model):
+    name = models.CharField(max_length=20)
+    tracker = FieldTracker(fields=['name'])
+    other_tracker = FieldTracker()
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        self.tracker_before_init = self.tracker
+        super().__init__(*args, **kwargs)
+        self.tracker_after_init = self.tracker
+        self.other_tracker_after_init = self.other_tracker
+
+
+class InheritedTrackedCustomInit(TrackedCustomInit):
+    extra = models.CharField(max_length=20)
+    tracker = FieldTracker(fields=['name', 'extra'])
+
+
 class TrackerTimeStamped(TimeStampedModel):
     name = models.CharField(max_length=20)
     number = models.IntegerField()
