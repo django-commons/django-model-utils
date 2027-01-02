@@ -24,6 +24,7 @@ from tests.models import (
     TrackedAbstract,
     TrackedFileField,
     TrackedFK,
+    TrackedInstanceField,
     TrackedMultiple,
     TrackedNonFieldAttr,
     TrackedNotDefault,
@@ -1011,3 +1012,28 @@ class TrackerContextDecoratorTests(TestCase):
             self.assertChanged('name')
 
         self.assertNotChanged('name')
+
+
+class TrackedInstanceFieldTests(TestCase):
+
+    def test_init_and_create_with_instance_field(self) -> None:
+        unsaved = TrackedInstanceField(name='test', instance='first')
+        self.assertEqual(unsaved.instance, 'first')
+        self.assertTrue(unsaved.tracker.has_changed('instance'))
+
+        obj = TrackedInstanceField.objects.create(name='test', instance='first')
+        self.assertEqual(obj.name, 'test')
+        self.assertEqual(obj.instance, 'first')
+        self.assertFalse(obj.tracker.has_changed('instance'))
+
+        obj.instance = 'second'
+        self.assertTrue(obj.tracker.has_changed('instance'))
+        self.assertEqual(obj.tracker.previous('instance'), 'first')
+        self.assertEqual(obj.tracker.changed(), {'instance': 'first'})
+
+        obj.save()
+        self.assertFalse(obj.tracker.has_changed('instance'))
+
+        obj.refresh_from_db()
+        self.assertEqual(obj.instance, 'second')
+        self.assertFalse(obj.tracker.has_changed('instance'))
