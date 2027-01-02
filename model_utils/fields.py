@@ -156,6 +156,8 @@ class MonitorField(DateTimeFieldBase):
         setattr(instance, self.monitor_attname, self.get_monitored_value(instance))
 
     def pre_save(self, model_instance: models.Model, add: bool) -> Any:
+        if self._get_monitor_attname(model_instance) in model_instance.get_deferred_fields():
+            return super().pre_save(model_instance, add)
         value = now()
         previous = getattr(model_instance, self.monitor_attname, None)
         current = self.get_monitored_value(model_instance)
