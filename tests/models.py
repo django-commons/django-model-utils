@@ -130,6 +130,17 @@ class DoubleMonitored(models.Model):
     name_changed2 = MonitorField(monitor="name2")
 
 
+class MonitoredForeignKey(models.Model):
+    target = models.ForeignKey(
+        Monitored,
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+    )
+    target_changed = MonitorField(monitor="target")
+    target_cleared = MonitorField(monitor="target", when=[None], null=True)  # type: ignore[misc]
+
+
 class Status(StatusModel):
     STATUS: Choices[str] = Choices(
         ("active", _("active")),

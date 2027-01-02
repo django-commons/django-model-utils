@@ -79,6 +79,11 @@ update when it matches one of the specified values:
         status = StatusField()
         published_at = MonitorField(monitor='status', when=['published'])
 
+When monitoring a ``ForeignKey`` or ``OneToOneField``, ``MonitorField``
+compares the underlying foreign key ID (``<field>_id``) instead of
+dereferencing the related object, avoiding extra database queries on model
+initialization and save (unless ``when`` contains model instances).
+
 
 SplitField
 ----------
